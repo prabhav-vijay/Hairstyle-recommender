@@ -277,7 +277,7 @@
       }
 
       setAppState("streaming");
-      setStatus("Analysing photo...");
+      setStatus("Analysing photo and generating recommendations…");
       await readSseStream(response.body, requestId);
     } catch (error) {
       if (isCurrentRequest(requestId) && error.name !== "AbortError") {
@@ -376,7 +376,7 @@
       return "error";
     }
 
-    setStatus("Writing recommendations...");
+    setStatus("Model is generating recommendations…");
     state.streamText += data;
     renderStreamText();
     return "continue";

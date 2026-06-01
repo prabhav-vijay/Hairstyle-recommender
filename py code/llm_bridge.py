@@ -58,14 +58,14 @@ PHI3_MODEL       = "phi3:mini"
 # --- Phi-3 inference options -----------------------------------------------
 # num_predict=450 @ ~3-6 tok/s on i5-2500s â‰ˆ 75-150 s worst case.
 # Adjust downward (e.g. 350) if response time is unacceptable.
-PHI3_NUM_PREDICT = 420
+PHI3_NUM_PREDICT = 320
 PHI3_TEMPERATURE = 0.4
 PHI3_TOP_P       = 0.9
 PHI3_NUM_THREAD  = 4        # Pin to all cores on i5-2500s
 
 # --- Request timeouts (seconds) --------------------------------------------
 TIMEOUT_VISION   = 700      # Per Moondream question
-TIMEOUT_TEXT     = 300      # Phi-3 full stream
+TIMEOUT_TEXT     = 300      # Phi-3 full stream; the model is configured for fast local inference
 TIMEOUT_UNLOAD   = 10       # Force-unload keepalive=0 call
 
 # --- Keep-alive values sent in Ollama payloads -----------------------------
@@ -535,7 +535,7 @@ def _ollama_post(
                 url,
                 json=payload,
                 stream=stream,
-                timeout=timeout,
+                timeout=(10, timeout),
             )
 
         except requests.exceptions.ConnectionError as exc:
