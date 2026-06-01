@@ -1,0 +1,895 @@
+/* ═══════════════════════════════════════════════════════════════
+   HAIRSTYLE RECOMMENDER — style.css
+   Sections:
+     1.  Variables
+     2.  Reset & base
+     3.  Utilities
+     4.  Topbar
+     5.  Layout
+     6.  Left panel — dropzone
+     7.  Left panel — preview
+     8.  Left panel — prompt textarea
+     9.  Left panel — submit button
+     10. Left panel — status bar
+     11. Right panel — error banner
+     12. Right panel — results header
+     13. Right panel — idle placeholder
+     14. Right panel — result cards
+     15. Right panel — try another
+     16. data-state driven visibility
+     17. Animations
+     18. Scrollbar
+     19. Reduced motion
+════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Variables ────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg-page:        #0a0a0a;
+  --bg-surface:     #111111;
+  --bg-card:        #161616;
+  --bg-input:       #141414;
+  --bg-hover:       #1c1c1c;
+
+  --accent:         #4ecdc4;
+  --accent-rgb:     78, 205, 196;           /* used for rgba(var(--accent-rgb), α) */
+  --accent-dim:     rgba(78, 205, 196, 0.15);
+  --accent-border:  rgba(78, 205, 196, 0.35);
+
+  --border:         rgba(255, 255, 255, 0.07);
+  --border-strong:  rgba(255, 255, 255, 0.12);
+
+  --text-primary:   #e8e8e8;
+  --text-secondary: #888888;
+  --text-muted:     #444444;
+  --text-accent:    #4ecdc4;
+
+  --error-bg:       rgba(239, 68, 68, 0.08);
+  --error-border:   rgba(239, 68, 68, 0.3);
+  --error-text:     #f87171;
+
+  --topbar-h:       48px;
+  --left-w:         230px;
+  --radius-sm:      6px;
+  --radius-md:      10px;
+  --radius-lg:      14px;
+
+  --font:           'Outfit', 'Segoe UI', system-ui, sans-serif;
+
+  --transition:     0.18s ease;
+}
+
+/* ── 2. Reset & base ─────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: var(--font);
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+textarea {
+  font-family: var(--font);
+}
+
+/* ── 3. Utilities ────────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Keyboard focus-visible ring */
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.prompt-textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* ── 4. Topbar ───────────────────────────────────────────────── */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  flex-shrink: 0;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.6);
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  color: var(--text-primary);
+}
+
+.health-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.health-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: background var(--transition), box-shadow var(--transition);
+  flex-shrink: 0;
+}
+
+.health-badge.ready {
+  color: var(--text-accent);
+  border-color: var(--accent-border);
+}
+
+.health-badge.ready .health-dot {
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.5);
+}
+
+.health-badge.error {
+  color: var(--error-text);
+  border-color: var(--error-border);
+}
+
+.health-badge.error .health-dot {
+  background: var(--error-text);
+}
+
+/* ── 5. Layout ───────────────────────────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: var(--left-w) 1fr;
+  height: calc(100vh - var(--topbar-h));
+  overflow: hidden;
+}
+
+/* ── Left panel ─────────────────────────────────────────────── */
+.panel-left {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.label-hint {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+/* ── 6. Dropzone ─────────────────────────────────────────────── */
+.dropzone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition:
+    border-color var(--transition),
+    background   var(--transition);
+  text-align: center;
+}
+
+.dropzone:hover,
+.dropzone:focus-visible,
+.dropzone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  outline: none;
+}
+
+.dz-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--text-muted);
+  transition: color var(--transition);
+  margin-bottom: 4px;
+}
+
+.dropzone:hover .dz-icon,
+.dropzone.drag-over .dz-icon {
+  color: var(--accent);
+}
+
+.dz-primary {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.dz-secondary {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.dz-link {
+  color: var(--text-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dz-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ── 7. Preview ──────────────────────────────────────────────── */
+.preview-box {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  aspect-ratio: 4 / 3;
+}
+
+.preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+}
+
+.preview-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--transition), background var(--transition);
+}
+
+.preview-remove svg {
+  width: 12px;
+  height: 12px;
+  color: var(--text-primary);
+}
+
+.preview-box:hover .preview-remove {
+  opacity: 1;
+}
+
+.preview-remove:hover {
+  background: rgba(239, 68, 68, 0.5);
+}
+
+/* ── 8. Prompt textarea ──────────────────────────────────────── */
+.prompt-textarea {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 9px 10px;
+  resize: none;
+  transition: border-color var(--transition);
+}
+
+.prompt-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.prompt-textarea:focus {
+  outline: none;
+  border-color: var(--accent-border);
+}
+
+.prompt-counter {
+  text-align: right;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: -2px;
+}
+
+/* ── 9. Submit button ────────────────────────────────────────── */
+.submit-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: #0a1f1d;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  border-radius: var(--radius-md);
+  border: none;
+  transition:
+    opacity     var(--transition),
+    box-shadow  var(--transition),
+    transform   var(--transition);
+}
+
+.submit-btn:hover:not(:disabled) {
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.4);
+  transform: translateY(-1px);
+}
+
+.submit-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.submit-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* Prevent decorative SVGs swallowing clicks from parent */
+.dz-icon,
+.error-icon,
+.idle-icon,
+.card-status svg,
+.preview-remove svg,
+.try-another-btn svg {
+  pointer-events: none;
+}
+
+/* Glow-pulse (border ring) during loading and streaming states */
+[data-state="loading"]  .submit-btn,
+[data-state="streaming"] .submit-btn {
+  animation: glow-pulse 1.8s ease-in-out infinite;
+  cursor: not-allowed;
+}
+
+/* Label text brightness pulse — requires <span id="btn-label"> inside the button */
+[data-state="loading"]  #btn-label,
+[data-state="streaming"] #btn-label {
+  animation: label-pulse 1.8s ease-in-out infinite;
+}
+
+/* ── 10. Status bar ──────────────────────────────────────────── */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  animation: status-blink 1.2s ease-in-out infinite;
+}
+
+.status-text {
+  font-size: 11px;
+  color: var(--text-accent);
+  line-height: 1.3;
+}
+
+/* ── Right panel ─────────────────────────────────────────────── */
+.panel-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--bg-page);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ── 11. Error banner ────────────────────────────────────────── */
+.error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  animation: fade-in 0.25s ease;
+}
+
+.error-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--error-text);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.error-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--error-text);
+  margin-bottom: 3px;
+}
+
+.error-message {
+  font-size: 12px;
+  color: var(--error-text);
+  opacity: 0.8;
+  line-height: 1.5;
+}
+
+.quality-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(234, 179, 8, 0.10);
+  border: 1px solid rgba(234, 179, 8, 0.32);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  animation: fade-in 0.25s ease;
+}
+
+.quality-icon {
+  width: 20px;
+  height: 20px;
+  color: #facc15;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.quality-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #fde68a;
+  margin-bottom: 3px;
+}
+
+.quality-message {
+  font-size: 12px;
+  color: #fde68a;
+  opacity: 0.86;
+  line-height: 1.5;
+}
+
+/* ── 12. Results header ──────────────────────────────────────── */
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.results-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.cached-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--text-accent);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: 20px;
+  padding: 3px 10px;
+}
+
+/* ── 13. Idle placeholder ────────────────────────────────────── */
+.idle-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  opacity: 0.35;
+  user-select: none;
+}
+
+.idle-icon {
+  width: 44px;
+  height: 44px;
+  color: var(--text-secondary);
+}
+
+.idle-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.7;
+}
+
+/* ── 14. Result cards ────────────────────────────────────────── */
+.cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fade-in 0.3s ease;
+}
+
+.cards-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.result-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  transition: border-color var(--transition);
+  animation: slide-up 0.3s ease both;
+}
+
+/* Stagger card entrance */
+#card-0 { animation-delay: 0s;    }
+#card-1 { animation-delay: 0.05s; }
+#card-2 { animation-delay: 0.08s; }
+#card-3 { animation-delay: 0.11s; }
+#card-4 { animation-delay: 0.14s; }
+
+/* Hover card — subtle border lift */
+.result-card:hover {
+  border-color: var(--border-strong);
+}
+
+/* Active card — currently receiving tokens */
+.result-card.active {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 1px var(--accent-dim);
+}
+
+/* Done card — complete */
+.result-card.done {
+  border-color: var(--border);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.card-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: color var(--transition);
+}
+
+.result-card.active .card-label,
+.result-card.done  .card-label {
+  color: var(--text-accent);
+}
+
+/* Card status icon — spinner or checkmark */
+.card-status {
+  font-size: 13px;
+  color: var(--text-accent);
+  display: flex;
+  align-items: center;
+}
+
+.card-status .spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-border);
+  border-top-color: var(--accent);
+  animation: spin 0.7s linear infinite;
+}
+
+.card-status .checkmark {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+
+/* Card body text */
+.card-body {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  min-height: 20px;
+  max-height: 200px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.result-card.done .card-body {
+  color: var(--text-primary);
+}
+
+/* Blinking text cursor during streaming */
+.card-body .stream-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  margin-left: 1px;
+  border-radius: 1px;
+  animation: cursor-blink 0.9s ease-in-out infinite;
+}
+
+/* ── 15. Try another ─────────────────────────────────────────── */
+.try-another-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 4px;
+  flex-shrink: 0;
+}
+
+.try-another-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 9px 20px;
+  transition:
+    color         var(--transition),
+    border-color  var(--transition),
+    background    var(--transition);
+}
+
+.try-another-btn:hover {
+  color: var(--text-accent);
+  border-color: var(--accent-border);
+  background: var(--accent-dim);
+}
+
+.try-another-btn svg {
+  transition: transform 0.3s ease;
+}
+
+.try-another-btn:hover svg {
+  transform: rotate(-30deg);
+}
+
+/* ── 16. data-state driven visibility ────────────────────────── */
+/*
+  All show/hide logic is driven by data-state="idle|loading|streaming|done|error"
+  on #app (<main>).  JS sets this attribute; CSS handles visibility.
+  Elements also keep inline style="display:none" as a safe initial default
+  that JS clears on first state change.
+*/
+
+/* Status bar — only during loading / streaming */
+[data-state="idle"]      #status-bar,
+[data-state="done"]      #status-bar,
+[data-state="error"]     #status-bar { display: none !important; }
+
+[data-state="loading"]   #status-bar,
+[data-state="streaming"] #status-bar { display: flex !important; }
+
+/* Error banner — only on error */
+[data-state="idle"]      #error-banner,
+[data-state="loading"]   #error-banner,
+[data-state="streaming"] #error-banner,
+[data-state="done"]      #error-banner { display: none !important; }
+
+[data-state="error"]     #error-banner { display: flex !important; }
+
+[data-state="idle"]      #quality-banner,
+[data-state="error"]     #quality-banner { display: none !important; }
+
+/* Idle placeholder — only when idle */
+[data-state="loading"]   #idle-placeholder,
+[data-state="streaming"] #idle-placeholder,
+[data-state="done"]      #idle-placeholder,
+[data-state="error"]     #idle-placeholder { display: none !important; }
+
+[data-state="idle"]      #idle-placeholder { display: flex !important; }
+
+/* Cards container — hidden when idle */
+[data-state="idle"]      #cards-container { display: none !important; }
+
+[data-state="loading"]   #cards-container,
+[data-state="streaming"] #cards-container,
+[data-state="done"]      #cards-container,
+[data-state="error"]     #cards-container { display: flex !important; }
+
+/* Try another — only when done or error */
+[data-state="idle"]      #try-another-wrap,
+[data-state="loading"]   #try-another-wrap,
+[data-state="streaming"] #try-another-wrap { display: none !important; }
+
+[data-state="done"]      #try-another-wrap,
+[data-state="error"]     #try-another-wrap { display: flex !important; }
+
+/* Preview section — controlled by JS (file present or not) */
+
+/* ── 17. Animations ──────────────────────────────────────────── */
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0   rgba(var(--accent-rgb), 0.0),
+                0 0 6px   rgba(var(--accent-rgb), 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.25),
+                0 0 20px  rgba(var(--accent-rgb), 0.55);
+  }
+}
+
+@keyframes label-pulse {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1.0; }
+}
+
+@keyframes status-blink {
+  0%, 100% { opacity: 1;   }
+  50%       { opacity: 0.3; }
+}
+
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1;   }
+  50%       { opacity: 0;   }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from {
+    opacity:   0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity:   1;
+    transform: translateY(0);
+  }
+}
+
+/* ── 18. Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-rgb), 0.3);
+}
+
+/* ── 19. Reduced motion ──────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration:        0.01ms !important;
+    animation-iteration-count: 1      !important;
+    transition-duration:       0.01ms !important;
+    scroll-behavior:           auto   !important;
+  }
+}
