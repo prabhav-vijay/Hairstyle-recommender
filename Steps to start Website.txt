@@ -1,4 +1,4 @@
-1. Stat ollama seperately
+1. Stat ollama
 2. cmd: ollama pull moondream (instant)
    cmd: olamma pull phi3:mini (instant)
 3. start app.py mannually (5 min)
