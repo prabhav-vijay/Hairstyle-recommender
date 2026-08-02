@@ -1,11 +1,3 @@
-CMD 1:	ollama serve (1 hr)
-CMD 2:	ollama pull moondream (20 min)
-	ollama pull phi3:mini (5-10 min)
-CMD 3:	> cd "D:\code\ai-face-analyzer\py code"
-	> python app.py
-
-OR
-
 1. Stat ollama seperately
 2. cmd: ollama pull moondream (instant)
    cmd: olamma pull phi3:mini (instant)
