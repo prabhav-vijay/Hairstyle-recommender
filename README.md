@@ -6,4 +6,6 @@
 
 # Current Status
 
-The current models may be slow or inefficient on lower-end hardware.     The LLM stack may be updated in the future to improve performance and efficiency.
+The current models may be slow or inefficient on lower-end hardware.     
+
+The LLM stack may be updated in the future to improve performance and efficiency.
