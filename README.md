@@ -1,7 +1,9 @@
-ollama for local llms-
-phi3:mini for text generation
-moondream for image analysis
+LLM Stack
 
----
+- Ollama – Local LLM runtime.
+- Phi-3 Mini – Text generation.
+- Moondream – Image analysis.
 
-Current Status- current llms are too slow or inefficient on weak hardware, may change to other llms in the future.
+Current Status
+
+The current models may be slow or inefficient on lower-end hardware. The LLM stack may be updated in the future to improve performance and efficiency.
